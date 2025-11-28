@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Japan → UK Car Import Cost Calculator</title>
+  <style>
+    /* Gradient background */
+    body{
+      margin:0;
+      padding:24px;
+      font-family:Inter,system-ui,Roboto,Arial,sans-serif;
+      background:linear-gradient(135deg,#dbeafe,#fef9c3,#fbcfe8);
+      background-size:400% 400%;
+      animation:bgShift 12s ease infinite;
+    }
+    @keyframes bgShift{
+      0%{background-position:0% 50%}
+      50%{background-position:100% 50%}
+      100%{background-position:0% 50%}
+    }
+
+    .wrap{max-width:980px;margin:0 auto;background:#ffffffd9;padding:24px;border-radius:20px;backdrop-filter:blur(6px);box-shadow:0 8px 24px rgba(0,0,0,0.15)}
+    h1{margin-top:0;font-size:24px}
+    p.lead{margin:0 0 12px;color:#444}
+
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+    .card{background:white;padding:16px;border-radius:14px;box-shadow:0 4px 16px rgba(0,0,0,0.07)}
+    label{display:block;font-size:14px;margin:8px 0 4px}
+    input,select{width:100%;padding:12px;border-radius:8px;border:1px solid #ccd4e0;font-size:16px;box-sizing:border-box}
+
+    button{padding:12px 16px;border:none;border-radius:10px;font-size:16px;cursor:pointer}
+    button.primary{background:#2563eb;color:white}
+    button.secondary{background:white;color:#2563eb;border:1px solid #2563eb}
+
+    .line{display:flex;justify-content:space-between;padding:8px;border:1px solid #e5e7eb;border-radius:8px;background:#fafafa;margin-bottom:4px}
+    .full{grid-column:1/-1}
+
+    .result-box{margin-top:16px;padding:16px;background:#fff7ed;border:1px solid #fed7aa;border-radius:12px;font-size:18px;font-weight:600}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Japan → UK Car Import Cost Calculator 🇯🇵 🇬🇧</h1>
+    <p class="lead">Fully mobile‑friendly & desktop compatible. Edit any field to instantly recalculate.</p>
+
+    <div class="grid">
+      <div class="card">
+        <h3>Auction & Currency</h3>
+        <label for="hammerJPY">Hammer price (JPY)</label>
+        <input id="hammerJPY" type="number" inputmode="decimal" value="1400000">
+
+        <label for="xr">Exchange rate (1 JPY → GBP)</label>
+        <input id="xr" type="number" inputmode="decimal" step="0.0001" value="0.0052">
+
+        <label for="hammerGBP">Hammer price (GBP)</label>
+        <input id="hammerGBP" type="number" inputmode="decimal" value="7280">
+
+        <button class="primary" id="syncFromJPY" style="margin-top:10px;width:100%">Convert JPY → GBP</button>
+        <button class="secondary" id="syncFromGBP" style="margin-top:6px;width:100%">Recalc rate from GBP</button>
+      </div>
+
+      <div class="card">
+        <h3>Japan-side Fees (GBP)</h3>
+        <label for="agentFee">Agent fee</label><input id="agentFee" type="number" inputmode="decimal" value="600">
+        <label for="inlandJp">Transport to port</label><input id="inlandJp" type="number" inputmode="decimal" value="150">
+        <label for="otherJp">Auction/other</label><input id="otherJp" type="number" inputmode="decimal" value="160">
+        <label for="insure">Insurance</label><input id="insure" type="number" inputmode="decimal" value="90">
+      </div>
+
+      <div class="card">
+        <h3>Shipping & UK Fees</h3>
+        <label for="shipping">Shipping (Ro‑Ro)</label><input id="shipping" type="number" inputmode="decimal" value="1000">
+        <label for="portFees">Port fees</label><input id="portFees" type="number" value="200">
+        <label for="domestic">Domestic transport</label><input id="domestic" type="number" value="120">
+        <label for="registration">Registration/MOT</label><input id="registration" type="number" value="150">
+      </div>
+
+      <div class="card">
+        <h3>Taxes</h3>
+        <label for="dutyRate">Import duty (%)</label><input id="dutyRate" type="number" inputmode="decimal" value="10">
+        <label for="vatRate">VAT (%)</label><input id="vatRate" type="number" value="20">
+        <label for="usedSel">Used or new?</label>
+        <select id="usedSel">
+          <option value="used" selected>Used</option>
+          <option value="new">New</option>
+        </select>
+      </div>
+
+      <div class="card full">
+        <h3>Repairs (optional)</h3>
+        <label for="repairs">Estimated repairs (GBP)</label>
+        <input id="repairs" type="number" value="0">
+      </div>
+
+      <div class="card full">
+        <h3>Cost Breakdown</h3>
+        <div id="breakdown">
+          <div class="line"><span>Hammer (GBP)</span><span id="outHammer">£0</span></div>
+          <div class="line"><span>Japan fees</span><span id="outJapan">£0</span></div>
+          <div class="line"><span>Shipping</span><span id="outShip">£0</span></div>
+          <div class="line"><span>Customs value</span><span id="outCustoms">£0</span></div>
+          <div class="line"><span>Import duty</span><span id="outDuty">£0</span></div>
+          <div class="line"><span>VAT</span><span id="outVAT">£0</span></div>
+          <div class="line"><span>UK fees</span><span id="outUKFees">£0</span></div>
+        </div>
+
+        <div class="result-box">Total: <span id="outTotal">£0</span></div>
+
+        <button class="primary" id="calcBtn" style="margin-top:12px;width:100%">Calculate Manually</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+function num(id){
+  const v=document.getElementById(id).value;
+  return parseFloat(v)||0;
+}
+function fmt(n){return '£'+n.toFixed(2);} 
+
+function calculate(){
+  // Get the CURRENT value from the GBP input field
+  const hammerGBP = num('hammerGBP');
+
+  const japanFees = num('agentFee') + num('inlandJp') + num('otherJp') + num('insure');
+  const shipping = num('shipping');
+  const customs = hammerGBP + shipping; 
+  
+  const dutyRate = num('dutyRate')/100;
+  const vatRate = num('vatRate')/100;
+  
+  const duty = dutyRate * customs; 
+  const vat = vatRate * (customs + duty); 
+  
+  const ukFees = num('portFees') + num('domestic') + num('registration');
+  const repairs = num('repairs');
+
+  const total = hammerGBP + japanFees + shipping + duty + vat + ukFees + repairs;
+
+  document.getElementById('outHammer').textContent = fmt(hammerGBP);
+  document.getElementById('outJapan').textContent = fmt(japanFees);
+  document.getElementById('outShip').textContent = fmt(shipping);
+  document.getElementById('outCustoms').textContent = fmt(customs);
+  document.getElementById('outDuty').textContent = fmt(duty);
+  document.getElementById('outVAT').textContent = fmt(vat);
+  document.getElementById('outUKFees').textContent = fmt(ukFees);
+  document.getElementById('outTotal').textContent = fmt(total);
+}
+
+/**
+ * Helper function to trigger the 'input' event programmatically.
+ * This is the crucial fix for mobile environments where simply setting .value
+ * might not trigger the necessary update/re-render for the main calculation.
+ * @param {string} id - The ID of the element to dispatch the event on.
+ */
+function dispatchChangeEvent(id) {
+    const el = document.getElementById(id);
+    if (el) {
+        // Create and dispatch a simple 'input' event
+        const event = new Event('input', { bubbles: true });
+        el.dispatchEvent(event);
+    }
+}
+
+function setupEventListeners() {
+  const inputElements = document.querySelectorAll('.wrap input[type="number"], .wrap select');
+
+  // Set up listeners for instant recalculation when a field is edited manually
+  inputElements.forEach(input => {
+    input.addEventListener('input', calculate); 
+    input.addEventListener('change', calculate);
+  });
+
+  // Manual Calculate button
+  document.getElementById('calcBtn').onclick = calculate;
+  
+  // JPY -> GBP Sync button (The one that was causing issues)
+  document.getElementById('syncFromJPY').onclick = function(){
+    const newGBP = (num('hammerJPY') * num('xr')).toFixed(2);
+    document.getElementById('hammerGBP').value = newGBP;
+    // CRUCIAL FIX: Manually trigger the 'input' event on the updated field
+    dispatchChangeEvent('hammerGBP'); 
+  };
+  
+  // GBP -> Rate Sync button
+  document.getElementById('syncFromGBP').onclick = function(){
+    const newXr = num('hammerGBP') / num('hammerJPY');
+    const newXrValue = isFinite(newXr) ? newXr.toFixed(6) : '0.000000';
+    document.getElementById('xr').value = newXrValue;
+    // CRUCIAL FIX: Manually trigger the 'input' event on the updated field
+    dispatchChangeEvent('xr'); 
+  };
+
+  // Perform initial calculation on load
+  calculate();
+}
+
+document.addEventListener('DOMContentLoaded', setupEventListeners);
+</script>
+
+</body>
+</html>
